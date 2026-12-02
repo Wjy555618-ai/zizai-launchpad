@@ -1,38 +1,61 @@
-# Zizai Launchpad
+<div align="center">
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128.png" alt="" width="96" height="96">
+  <h1>Zizai Launchpad</h1>
+  <p>Organize, find, and open Mac apps your way.</p>
+</div>
 
-[Chinese documentation](README.md)
+<p align="center">
+  <a href="README.md">简体中文</a> ·
+  <a href="https://github.com/Wjy555618-ai/zizai-launchpad/releases">Releases</a> ·
+  <a href="https://wjy555618-ai.github.io/zizai-launchpad/">Support</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-Zizai Launchpad is a local-first macOS application organizer and launcher. It scans installed applications inside a regular sandboxed window and lets people arrange them with groups, a freeform spatial canvas, aliases, and search.
+<p align="center">
+  <a href="https://github.com/Wjy555618-ai/zizai-launchpad/actions/workflows/quality.yml?query=branch%3Amain"><img src="https://github.com/Wjy555618-ai/zizai-launchpad/actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality workflow for main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-The product is currently Chinese-first. Contributions that preserve the privacy, interaction, migration, and verification contracts are welcome.
+**macOS 13+** · Apple silicon and Intel · Simplified Chinese interface
 
-![Multi-instance search in Zizai Launchpad](AppStore/Screenshots/zh-Hans/04-search.jpg)
+**1.0.0 is in preparation.** Until the first installer is available, developers can [build from source](#build-from-source).
 
-## Engineering principles
+![The grouped app view in Zizai Launchpad](AppStore/Screenshots/zh-Hans/01-groups.jpg)
 
-- No networking, analytics, advertising, or tracking SDKs.
-- App Sandbox with read-only scan bookmarks and a separate user-selected grant used only to move a confirmed third-party `.app` bundle to the system Trash.
-- Cancellable scanning, batched icon preparation, and serialized background persistence.
-- Atomic JSON state, verified backup recovery, and schema migration.
-- One `LauncherStore` state aggregate with separate catalog, placement, group, and canvas command boundaries; every undoable command commits a value-semantic state revision instead of retaining view closures.
-- Standard XCTest and isolated XCUITest targets plus executable behavior, rendering, and performance audits.
+[Spatial canvas](AppStore/Screenshots/zh-Hans/02-space.jpg) · [All apps](AppStore/Screenshots/zh-Hans/03-all-apps.jpg) · [Multi-instance search](AppStore/Screenshots/zh-Hans/04-search.jpg)
 
-## Build and test
+## Features
 
-Requirements: macOS 13 or newer and full Xcode 27.
+- **Groups and a spatial canvas.** Arrange apps around your work. Drag to reorder or move across groups, and zoom or undo changes on the canvas.
+- **Search and aliases.** Find apps by name, purpose, group, or custom alias. Search distinguishes separately installed copies of the same app.
+- **Local app management.** Hide apps from the launcher. Move eligible third-party app bundles to the system Trash after granting macOS permissions and confirming the action.
+- **Offline by design.** Your layout and preferences stay on your Mac. The app includes no analytics or tracking SDKs.
+
+## Build from source
+
+Install full Xcode. GitHub Actions verifies Xcode 26.2 and 26.6. No third-party dependencies are required.
 
 ```sh
+git clone https://github.com/Wjy555618-ai/zizai-launchpad.git
+cd zizai-launchpad
 ./scripts/build.sh
-xcodebuild test \
-  -project "自在启动台.xcodeproj" \
-  -scheme "自在启动台" \
-  -destination "platform=macOS,arch=$(uname -m)"
-./scripts/verify_release.sh
-./scripts/run_ui_tests.sh
+open ".artifacts.noindex/自在启动台.app"
 ```
 
-The regular `自在启动台` scheme runs the deterministic native regression suite and enforces coverage floors for critical modules. The separate `自在启动台-UI` scheme runs the end-to-end suite covering navigation and modal dismissal, multi-instance search and outside-click dismissal, real pointer group reordering, real pointer cross-group app movement, spatial app movement with undo, menu-driven cross-group moves, app visibility, canvas zoom, and persistence across relaunch. Dedicated interaction audits additionally cover drag boundary geometry, state transactions, and performance; both evidence layers must pass. Store artwork is rendered on a fixed 2× RGB canvas with bitmap fixture icons, and two independent PNG/JPEG passes must be byte-identical. The default local release gate executes the UI suite for real in a trusted interactive macOS session. GitHub-hosted runners execute the same contract as parallel `--hosted-ci-core` and `--hosted-ci-runtime` stages and build the complete UI suite, but a compiled UI test bundle is never reported as an executed pass or promoted to full local quality evidence. Exact counts and results are generated from the current source and `.xcresult` bundles by the release gate instead of being copied into stable documentation.
+The script builds a Universal 2 app and matching dSYM with local ad-hoc signing. For Debug, open `自在启动台.xcodeproj` and run the shared `自在启动台` scheme.
 
-The local build uses ad-hoc signing and is not an App Store or Developer ID release. See [RELEASE_READINESS.md](RELEASE_READINESS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [SECURITY.md](SECURITY.md) before contributing.
+## Engineering and maintenance
 
-Licensed under the [MIT License](LICENSE).
+The app uses Swift, SwiftUI, and AppKit. Scanning and persistence run in the background. Layout storage supports atomic writes, schema migration, and backup recovery. In the sandbox, read access for scanning and write access for app removal are granted separately.
+
+| If you are looking for | Start here |
+| --- | --- |
+| Architecture and product behavior | [Architecture](ARCHITECTURE.md) · [Product baseline](CURRENT_PRODUCT_BASELINE.md) |
+| Development and testing | [Contributing](CONTRIBUTING.md) · [Quality workflow](.github/workflows/quality.yml) |
+| Changes and release process | [Changelog](CHANGELOG.md) · [Release readiness](RELEASE_READINESS.md) |
+| Help and bug reports | [Support](SUPPORT.md) · [Open an issue](https://github.com/Wjy555618-ai/zizai-launchpad/issues/new/choose) |
+| Data and security | [Privacy policy](PRIVACY_POLICY_ZH.md) · [Security policy](SECURITY.md) |
+
+GitHub CI builds the app, runs the deterministic native regression suite and behavior audits, and compiles the UI tests. On an interactive Mac, `./scripts/verify_release.sh` also executes the full end-to-end suite. See the [quality report](QUALITY_REPORT.md) for the evidence each environment produces.
+
+Source code is available under the [MIT License](LICENSE).

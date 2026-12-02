@@ -1,51 +1,46 @@
 # 参与贡献
 
-感谢你帮助改进自在启动台。本项目把“交互稳定、本地隐私、可验证”放在功能数量之前。
+先用 [README](README.md) 的步骤构建项目。提交缺陷或功能建议时，请使用 [Issue 表单](https://github.com/Wjy555618-ai/zizai-launchpad/issues/new/choose)。安全问题请走 [私密报告入口](SECURITY.md)。
 
-## 开发环境
+## 工程入口
 
-- macOS 13 或更高版本。
-- 完整 Xcode；当前基线在 Xcode 27 验证。
-- 不需要第三方依赖或服务端。
+| 路径 | 职责 |
+| --- | --- |
+| `自在启动台.xcodeproj` | 共享构建、单元测试和界面测试方案 |
+| `Sources/` | 应用界面、目录扫描、启动台状态与持久化 |
+| `Resources/` | 图标、应用元数据、隐私清单和沙盒权限 |
+| `Tests/XCTest/` | 原生单元与集成测试 |
+| `Tests/XCUITests/` | 使用真实界面控件和指针输入的端到端测试 |
+| `Tests/`、`scripts/` | 行为、渲染、性能、兼容性与发布审计 |
 
-## 提交修改
+修改前先看[架构](ARCHITECTURE.md)与[当前产品基线](CURRENT_PRODUCT_BASELINE.md)。把布局计算放在几何模块，把可撤销操作交给现有 Store 事务。修改持久状态时，复核旧布局迁移以及分组、别名和显隐状态的保留。权限变更应对应明确的用户动作，并同步更新说明和验证。
 
-1. 先阅读 [README.md](README.md) 和 [ARCHITECTURE.md](ARCHITECTURE.md)。
-2. 保持 `Sources/`、`Resources/`、`Tests/` 和 `自在启动台.xcodeproj` 之间的单一工程关系，不要创建平行版本或第二个 App Target。标准 XCTest Target 必须保持可运行，独立 `自在启动台-UI` 方案必须保持可编译且在 CI 中真实执行。
-3. 不要引入不必要的网络请求、追踪 SDK、沙盒临时例外或高权限 helper。
-4. 新增交互逻辑时，优先把纯计算放到 `InteractionGeometry`，并补充对应审计用例。
-5. 修改状态结构时，保留对旧布局的迁移路径，不得静默丢弃用户的别名、隐藏状态或分组归属。
+## 按改动选择验证
 
-## 代码风格
-
-仓库使用 Apple `swift-format`，配置位于 `.swift-format`。
+文档与仓库组织可运行这些检查：
 
 ```sh
-xcrun swift-format format --in-place --recursive Sources Tests
-xcrun swift-format lint --strict --recursive Sources Tests
+python3 scripts/verify_documentation.py
+python3 scripts/verify_product_truth.py
+./scripts/audit_public_repo.sh
 ```
 
-禁止强制解包、`try!` 和隐式解包可选值；必须使用时应在评审中说明不变量和失败行为。
-
-## 验证
-
-至少运行：
+修改应用代码时，先运行相关测试，再运行共享方案和代码风格检查：
 
 ```sh
 xcodebuild test \
   -project "自在启动台.xcodeproj" \
   -scheme "自在启动台" \
   -destination "platform=macOS,arch=$(uname -m)"
-./scripts/verify_release.sh
-./scripts/audit_public_repo.sh
+xcrun swift-format lint --strict --recursive Sources Tests
 ```
 
-如修改了视觉或动效，还需要人工检查深色/浅色、降低动态效果、降低透明度以及紧凑窗口。自动测试通过不等于视觉验收完成。
+涉及交互时，在获准执行 UI Automation 的 Mac 上运行 `./scripts/run_ui_tests.sh`。涉及界面呈现时，检查深浅色、降低动态效果、降低透明度和紧凑窗口。发布候选的完整验证入口是 `./scripts/verify_release.sh`。
 
-端到端界面测试单独运行：
+## 提交 Pull Request
 
-```sh
-./scripts/run_ui_tests.sh
-```
+1. 从 `main` 创建分支，说明用户问题、改动范围和验证结果。
+2. 写明对界面、持久数据、兼容性和权限的实际影响。说明需要在真实 Mac 上复验的部分。
+3. 确认 [Quality 工作流](.github/workflows/quality.yml)的四项检查通过，再由维护者合入。托管 CI 编译 XCUITest，真实执行的结果来自交互式 Mac。
 
-它要求测试 Mac 的 Xcode UI Automation 正常工作。CI 使用独立硬门槛真实执行；Runner 连接失败、超时或 0 项执行都不能视为通过。
+发布者操作与分发条件见[发布准备](RELEASE_READINESS.md)。

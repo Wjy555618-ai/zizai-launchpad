@@ -2,11 +2,11 @@
 
 ## 支持范围
 
-`main` 分支与最新发布版本接受安全修复。旧版本只在问题仍能在最新版复现时处理。
+维护范围为 `main` 与最新公开版本。首个版本发布前，请注明受影响的提交。
 
 ## 报告方式
 
-请不要在公开 Issue 中披露可被利用的细节。请使用 GitHub 的 **Private vulnerability reporting** 提交：
+请通过 [GitHub 私密漏洞报告](https://github.com/Wjy555618-ai/zizai-launchpad/security/advisories/new) 提交潜在漏洞，并附上以下信息。
 
 - 受影响版本与 macOS 版本；
 - 最小复现步骤；
